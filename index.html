@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpeakMate AI</title>
+
+    <style>
+        :root {
+            --bg: #0b1020;
+            --panel: #141d32;
+            --panel2: #1d2943;
+            --text: #f1f5ff;
+            --muted: #a5b1ca;
+            --accent: #8b7cff;
+            --green: #42d6bd;
+            --border: #2b3955;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at top right, #292052, #0b1020 48%);
+            color: var(--text);
+            font-family: Arial, sans-serif
+        }
+
+        button,
+        input,
+        select {
+            font: inherit
+        }
+
+        button {
+            border: 0;
+            padding: 11px 16px;
+            border-radius: 10px;
+            background: var(--accent);
+            color: white;
+            cursor: pointer;
+            font-weight: bold
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed
+        }
+
+        .secondary {
+            background: #293653
+        }
+
+        .wrap {
+            max-width: 1150px;
+            margin: auto;
+            padding: 24px 16px
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px
+        }
+
+        .brand {
+            font-size: 26px;
+            font-weight: bold
+        }
+
+        .brand span {
+            color: var(--green)
+        }
+
+        .muted {
+            color: var(--muted);
+            line-height: 1.5
+        }
+
+        .hidden {
+            display: none !important
+        }
+
+        .auth {
+            max-width: 430px;
+            margin: 50px auto;
+            padding: 25px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 18px
+        }
+
+        h1 {
+            font-size: 27px
+        }
+
+        h2 {
+            font-size: 20px
+        }
+
+        .field {
+            margin: 15px 0
+        }
+
+        .field label,
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--muted);
+            font-size: 14px
+        }
+
+        .field input,
+        .chat-input {
+            width: 100%;
+            padding: 13px;
+            background: #0c1427;
+            color: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            outline: none
+        }
+
+        .field input:focus,
+        .chat-input:focus {
+            border-color: var(--accent)
+        }
+
+        .auth-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px
+        }
+
+        .auth-actions button {
+            flex: 1
+        }
+
+        .notice {
+            color: #ff8795;
+            font-size: 14px;
+            margin-top: 12px
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 210px 1fr;
+            gap: 18px
+        }
+
+        .sidebar,
+        .content,
+        .card,
+        .stat {
+            background: rgba(20, 29, 50, .96);
+            border: 1px solid var(--border);
+            border-radius: 16px
+        }
+
+        .sidebar {
+            padding: 12px;
+            height: max-content
+        }
+
+        .nav {
+            display: block;
+            width: 100%;
+            text-align: left;
+            margin-bottom: 7px;
+            background: transparent;
+            color: var(--muted)
+        }
+
+        .nav.active,
+        .nav:hover {
+            background: var(--panel2);
+            color: white
+        }
+
+        .content {
+            padding: 22px;
+            min-height: 580px
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 20px 0
+        }
+
+        .stat {
+            padding: 15px
+        }
+
+        .stat small {
+            color: var(--muted)
+        }
+
+        .stat b {
+            display: block;
+            font-size: 25px;
+            margin: 10px 0
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px
+        }
+
+        .card {
+            padding: 17px;
+            margin-bottom: 12px
+        }
+
+        .chatbox {
+            height: 340px;
+            overflow-y: auto;
+            background: #0c1427;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            margin: 15px 0
+        }
+
+        .msg {
+            padding: 11px 13px;
+            border-radius: 12px;
+            margin: 9px 0;
+            max-width: 85%;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere
+        }
+
+        .user {
+            background: #51459e;
+            margin-left: auto
+        }
+
+        .bot {
+            background: #24324d
+        }
+
+        .chatrow {
+            display: flex;
+            gap: 8px
+        }
+
+        .chat-input {
+            flex: 1;
+            min-width: 0
+        }
+
+        .word,
+        .question {
+            background: #0e172b;
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin: 12px 0
+        }
+
+        .word b {
+            color: var(--green);
+            font-size: 18px
+        }
+
+        .word p {
+            margin: 8px 0
+        }
+
+        .option {
+            display: block;
+            padding: 8px 0;
+            color: var(--muted)
+        }
+
+        .option input {
+            accent-color: var(--accent);
+            margin-right: 8px
+        }
+
+        .progress {
+            background: #293653;
+            height: 10px;
+            border-radius: 20px;
+            overflow: hidden
+        }
+
+        .progress span {
+            display: block;
+            height: 100%;
+            background: var(--green);
+            width: 0;
+            transition: width .2s
+        }
+
+        .footer {
+            color: var(--muted);
+            text-align: center;
+            font-size: 12px;
+            margin-top: 20px
+        }
+
+        .level {
+            color: var(--green);
+            font-weight: bold
+        }
+
+        .interview-controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 12px 0
+        }
+
+        .interview-controls button {
+            flex: 1;
+            min-width: 120px
+        }
+
+        @media(max-width:750px) {
+            .layout {
+                grid-template-columns: 1fr
+            }
+
+            .sidebar {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 5px
+            }
+
+            .nav {
+                text-align: center;
+                font-size: 12px;
+                padding: 10px 4px
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .grid2 {
+                grid-template-columns: 1fr
+            }
+
+            .content {
+                padding: 14px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+
+        <header class="header">
+            <div>
+                <div class="brand">SpeakMate <span>AI</span></div>
+                <div class="muted">Learn English. Build confidence.</div>
+            </div>
+            <div>
+                <span class="muted">FREE DEMO</span>
+                <button id="logoutBtn" class="secondary hidden">Logout</button>
+            </div>
+        </header>
+
+        <section id="authView" class="auth">
+            <h1 id="authTitle">Welcome Back!</h1>
+            <p class="muted" id="authSubtitle">Login to continue learning.</p>
+
+            <div id="nameField" class="field hidden">
+                <label>Name</label>
+                <input id="signupName" placeholder="Enter your name">
+            </div>
+
+            <div class="field">
+                <label>Email</label>
+                <input id="authEmail" type="email" placeholder="Email address">
+            </div>
+
+            <div class="field">
+                <label>Password</label>
+                <input id="authPassword" type="password" placeholder="Minimum 8 characters">
+            </div>
+
+            <div class="auth-actions">
+                <button id="authSubmit">Login</button>
+                <button id="toggleAuth" class="secondary">Sign Up</button>
+            </div>
+            <div id="authMessage" class="notice"></div>
+            <p class="footer">SpeakMate AI - Free Demo Version</p>
+        </section>
+
+        <section id="appView" class="hidden">
+            <div class="layout">
+
+                <aside class="sidebar">
+                    <button class="nav active" data-page="dashboard">Dashboard</button>
+                    <button class="nav" data-page="chat">English Chat</button>
+                    <button class="nav" data-page="vocabulary">Vocabulary</button>
+                    <button class="nav" data-page="quiz">Quiz Practice</button>
+                    <button class="nav" data-page="interview">Python Interview</button>
+                    <button class="nav" data-page="voice">Voice Settings</button>
+                </aside>
+
+                <main class="content">
+
+                    <section id="dashboardPage">
+                        <h1 id="welcomeTitle">Welcome!</h1>
+                        <p class="muted">Your personal learning dashboard.</p>
+
+                        <div class="stats">
+                            <div class="stat"><small>Chat messages</small><b id="statChats">0</b></div>
+                            <div class="stat"><small>Quizzes completed</small><b id="statQuizzes">0</b></div>
+                            <div class="stat"><small>Best quiz score</small><b id="statBest">0/50</b></div>
+                            <div class="stat"><small>Today's activities</small><b id="statToday">0</b></div>
+                        </div>
+
+                        <div class="grid2">
+                            <div class="card">
+                                <h2>English Practice</h2>
+                                <p class="muted">Practise everyday English conversation.</p>
+                                <button onclick="showPage('chat')">Start Chat</button>
+                            </div>
+                            <div class="card">
+                                <h2>Quiz Practice</h2>
+                                <p class="muted">Test your English and Python basics.</p>
+                                <button onclick="showPage('quiz')">Start Quiz</button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h2>Quiz Accuracy</h2>
+                            <div class="progress"><span id="accuracyBar"></span></div>
+                            <p id="accuracyText" class="muted">No quiz attempts yet.</p>
+                        </div>
+                    </section>
+
+                    <section id="chatPage" class="hidden">
+                        <h1>English Chat</h1>
+                        <p class="muted">Practise English conversation.</p>
+                        <div class="chatbox" id="chatBox">
+                            <div class="msg bot">Hello! Welcome to SpeakMate. How are you today?</div>
+                        </div>
+                        <div class="chatrow">
+                            <input id="chatInput" class="chat-input" placeholder="Type your message..."
+                                maxlength="2000">
+                            <button id="sendBtn">Send</button>
+                        </div>
+                        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+                            <button id="voiceToggle" class="secondary">Voice: ON</button>
+                            <button id="stopVoice" class="secondary">Stop Voice</button>
+                            <button id="clearChat" class="secondary">Clear Chat</button>
+                        </div>
+                    </section>
+
+                    <section id="vocabularyPage" class="hidden">
+                        <h1>Vocabulary Builder</h1>
+                        <p class="muted">Learn useful English words and meanings.</p>
+                        <div id="vocabList">Loading vocabulary...</div>
+                    </section>
+
+                    <section id="quizPage" class="hidden">
+                        <h1>Quiz Practice</h1>
+                        <p class="muted">English and Python practice questions.</p>
+                        <div id="quizArea"><button id="loadQuiz">Start Quiz</button></div>
+                    </section>
+
+                    <section id="interviewPage" class="hidden">
+                        <h1>Python Interview Practice</h1>
+                        <p class="muted">100 questions with answers and explanations.</p>
+
+                        <div class="card">
+                            <label for="interviewLevel">Choose Level</label>
+                            <select id="interviewLevel" class="chat-input">
+                                <option value="All">All Levels</option>
+                                <option value="Beginner">Beginner</option>
+                                <option value="Intermediate">Intermediate</option>
+                                <option value="Advanced">Advanced</option>
+                            </select>
+
+                            <input id="interviewSearch" class="chat-input" style="margin-top:12px"
+                                placeholder="Search Python questions...">
+
+                            <p id="interviewCount" class="muted">100 questions</p>
+                            <div class="progress"><span id="interviewProgress"></span></div>
+                            <p id="completedCount" class="muted">Completed: 0 / 100</p>
+                        </div>
+
+                        <div id="interviewQuestion" class="card"></div>
+
+                        <div class="interview-controls">
+                            <button id="showAnswer">Show Answer</button>
+                            <button id="markCompleted" class="secondary">Mark Completed</button>
+                            <button id="prevInterview" class="secondary">Previous</button>
+                            <button id="nextInterview" class="secondary">Next Question</button>
+                        </div>
+
+                        <div id="interviewAnswer" class="card hidden"></div>
+                    </section>
+
+                    <section id="voicePage" class="hidden">
+                        <h1>Voice Settings</h1>
+                        <div class="card">
+                            <h2>Test your voice</h2>
+                            <p class="muted">This uses your browser's built-in speech feature.</p>
+                            <button id="testVoice">Test Voice</button>
+                            <button id="stopVoice2" class="secondary">Stop</button>
+                            <p id="voiceStatus" class="muted"></p>
+                        </div>
+                    </section>
+
+                </main>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const API = "";
+
+        let currentUser = localStorage.getItem("speakmate_email") || "";
+        let currentName = localStorage.getItem("speakmate_name") || "Learner";
+        let isSignup = false;
+        let voiceEnabled = true;
+        let quizData = [];
+        let interviewIndex = 0;
+        let filteredInterview = [];
+
+        const $ = id => document.getElementById(id);
+
+        async function request(url, options = {}) {
+            const response = await fetch(API + url, {
+                ...options,
+                headers: {
+                    "Content-Type": "application/json",
+                    ...(options.headers || {})
+                }
+            });
+
+            let data = {};
+            try { data = await response.json(); } catch (error) { }
+
+            if (!response.ok) {
+                throw new Error(data.detail || data.message || "Request failed");
+            }
+            return data;
+        }
+
+        // VOICE
+        function speak(message) {
+            if (!voiceEnabled || !message) return;
+
+            if (!("speechSynthesis" in window)) {
+                $("voiceStatus").textContent = "Speech is not supported by this browser.";
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(message);
+            utterance.lang = "en-US";
+            utterance.rate = 0.95;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopVoice() {
+            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        }
+
+        // AUTHENTICATION
+        function setAuthMode(signup) {
+            isSignup = signup;
+            $("authTitle").textContent = signup ? "Create Account" : "Welcome Back!";
+            $("authSubtitle").textContent = signup
+                ? "Join SpeakMate AI."
+                : "Login to continue learning.";
+            $("nameField").classList.toggle("hidden", !signup);
+            $("authSubmit").textContent = signup ? "Create Account" : "Login";
+            $("toggleAuth").textContent = signup ? "Login Instead" : "Sign Up";
+            $("authMessage").textContent = "";
+            $("authMessage").style.color = "#ff8795";
+        }
+
+        $("toggleAuth").addEventListener("click", () => setAuthMode(!isSignup));
+
+        $("authSubmit").addEventListener("click", async () => {
+            const email = $("authEmail").value.trim();
+            const password = $("authPassword").value;
+            const name = $("signupName").value.trim();
+
+            if (!email || !password || (isSignup && !name)) {
+                $("authMessage").textContent = "Please fill all fields.";
+                return;
+            }
+
+            if (isSignup && password.length < 8) {
+                $("authMessage").textContent = "Password must have at least 8 characters.";
+                return;
+            }
+
+            $("authSubmit").disabled = true;
+
+            try {
+                const data = await request(isSignup ? "/signup" : "/login", {
+                    method: "POST",
+                    body: JSON.stringify(
+                        isSignup ? { name, email, password } : { email, password }
+                    )
+                });
+
+                if (isSignup) {
+                    $("authPassword").value = "";
+                    setAuthMode(false);
+                    $("authEmail").value = email;
+                    $("authMessage").style.color = "#42d6bd";
+                    $("authMessage").textContent = "Account created! Please login.";
+                    return;
+                }
+
+                currentUser = email;
+                currentName = data.name || "Learner";
+
+                localStorage.setItem("speakmate_email", currentUser);
+                localStorage.setItem("speakmate_name", currentName);
+                enterApp();
+
+            } catch (error) {
+                $("authMessage").textContent = error.message;
+            } finally {
+                $("authSubmit").disabled = false;
+            }
+        });
+
+        $("authPassword").addEventListener("keydown", event => {
+            if (event.key === "Enter") $("authSubmit").click();
+        });
+
+        // APPLICATION
+        function enterApp() {
+            $("authView").classList.add("hidden");
+            $("appView").classList.remove("hidden");
+            $("logoutBtn").classList.remove("hidden");
+            $("welcomeTitle").textContent = "Welcome, " + currentName + "!";
+            loadDashboard();
+            loadVocabulary();
+        }
+
+        $("logoutBtn").addEventListener("click", () => {
+            stopVoice();
+            localStorage.removeItem("speakmate_email");
+            localStorage.removeItem("speakmate_name");
+            currentUser = "";
+            $("appView").classList.add("hidden");
+            $("authView").classList.remove("hidden");
+            $("logoutBtn").classList.add("hidden");
+        });
+
+        // NAVIGATION
+        function showPage(page) {
+            document.querySelectorAll("main > section").forEach(section => {
+                section.classList.add("hidden");
+            });
+
+            $(page + "Page").classList.remove("hidden");
+
+            document.querySelectorAll(".nav").forEach(button => {
+                button.classList.toggle("active", button.dataset.page === page);
+            });
+
+            if (page === "dashboard") loadDashboard();
+            if (page === "vocabulary") loadVocabulary();
+            if (page === "interview") showInterview();
+        }
+
+        document.querySelectorAll(".nav").forEach(button => {
+            button.addEventListener("click", () => showPage(button.dataset.page));
+        });
+
+        // DASHBOARD
+        async function loadDashboard() {
+            if (!currentUser) return;
+
+            try {
+                const data = await request(
+                    "/api/dashboard?email=" + encodeURIComponent(currentUser)
+                );
+
+                $("statChats").textContent = data.chat_sessions ?? 0;
+                $("statQuizzes").textContent = data.quizzes_completed ?? 0;
+                $("statBest").textContent = (data.best_quiz_score ?? 0) + "/50";
+                $("statToday").textContent = data.today_activities ?? 0;
+
+                const accuracy = data.quiz_questions_total
+                    ? Math.round(data.quiz_score_total / data.quiz_questions_total * 100)
+                    : 0;
+
+                $("accuracyBar").style.width = accuracy + "%";
+                $("accuracyText").textContent = data.quiz_questions_total
+                    ? accuracy + "% overall quiz accuracy"
+                    : "No quiz attempts yet.";
+
+            } catch (error) {
+                console.error("Dashboard error:", error);
+            }
+        }
+
+        // CHAT
+        function addMessage(message, type) {
+            const div = document.createElement("div");
+            div.className = "msg " + type;
+            div.textContent = message;
+            $("chatBox").appendChild(div);
+            $("chatBox").scrollTop = $("chatBox").scrollHeight;
+        }
+
+        async function sendMessage() {
+            const message = $("chatInput").value.trim();
+            if (!message || !currentUser) return;
+
+            $("chatInput").value = "";
+            addMessage(message, "user");
+            $("sendBtn").disabled = true;
+
+            try {
+                const data = await request("/chat", {
+                    method: "POST",
+                    body: JSON.stringify({ email: currentUser, message })
+                });
+
+                const reply = data.reply || data.response || data.message || "Please try again.";
+                addMessage(reply, "bot");
+                speak(reply);
+                loadDashboard();
+
+            } catch (error) {
+                addMessage("Error: " + error.message, "bot");
+            } finally {
+                $("sendBtn").disabled = false;
+            }
+        }
+
+        $("sendBtn").addEventListener("click", sendMessage);
+        $("chatInput").addEventListener("keydown", event => {
+            if (event.key === "Enter") sendMessage();
+        });
+
+        $("voiceToggle").addEventListener("click", () => {
+            voiceEnabled = !voiceEnabled;
+            $("voiceToggle").textContent = voiceEnabled ? "Voice: ON" : "Voice: OFF";
+            if (!voiceEnabled) stopVoice();
+        });
+
+        $("stopVoice").addEventListener("click", stopVoice);
+        $("stopVoice2").addEventListener("click", stopVoice);
+
+        $("clearChat").addEventListener("click", () => {
+            $("chatBox").innerHTML = "";
+            addMessage("Chat cleared. Let's start again!", "bot");
+        });
+
+        // VOCABULARY
+        async function loadVocabulary() {
+            try {
+                const data = await request("/api/vocabulary");
+                $("vocabList").innerHTML = "";
+
+                (data.words || []).forEach(item => {
+                    const div = document.createElement("div");
+                    div.className = "word";
+
+                    const word = document.createElement("b");
+                    word.textContent = item.word;
+
+                    const meaning = document.createElement("p");
+                    meaning.textContent = item.meaning;
+
+                    const example = document.createElement("small");
+                    example.textContent = "Example: " + item.example;
+
+                    div.append(word, meaning, example);
+                    $("vocabList").appendChild(div);
+                });
+
+                if (!data.words || !data.words.length) {
+                    $("vocabList").textContent = "No vocabulary available.";
+                }
+            } catch (error) {
+                $("vocabList").textContent = error.message;
+            }
+        }
+
+        // QUIZ
+        $("loadQuiz").addEventListener("click", startQuiz);
+
+        async function startQuiz() {
+            $("quizArea").textContent = "Loading questions...";
+
+            try {
+                const data = await request("/api/quiz");
+                quizData = data.questions || [];
+
+                if (!quizData.length) {
+                    $("quizArea").textContent = "No quiz questions found.";
+                    return;
+                }
+
+                renderQuiz();
+            } catch (error) {
+                $("quizArea").textContent = error.message;
+            }
+        }
+
+        function renderQuiz() {
+            const area = $("quizArea");
+            area.innerHTML = "";
+
+            const intro = document.createElement("p");
+            intro.className = "muted";
+            intro.textContent = "Total questions: " + quizData.length;
+            area.appendChild(intro);
+
+            quizData.forEach((question, index) => {
+                const box = document.createElement("div");
+                box.className = "question";
+
+                const heading = document.createElement("h3");
+                heading.textContent = (index + 1) + ". " + question.question;
+                box.appendChild(heading);
+
+                question.options.forEach((option, optionIndex) => {
+                    const label = document.createElement("label");
+                    label.className = "option";
+
+                    const radio = document.createElement("input");
+                    radio.type = "radio";
+                    radio.name = question.id;
+                    radio.value = optionIndex;
+
+                    label.appendChild(radio);
+                    label.appendChild(document.createTextNode(option));
+                    box.appendChild(label);
+                });
+
+                area.appendChild(box);
+            });
+
+            const submit = document.createElement("button");
+            submit.textContent = "Submit Quiz";
+            submit.addEventListener("click", submitQuiz);
+            area.appendChild(submit);
+        }
+
+        async function submitQuiz() {
+            const answers = {};
+
+            for (const question of quizData) {
+                const selected = document.querySelector(
+                    'input[name="' + question.id + '"]:checked'
+                );
+
+                if (!selected) {
+                    alert("Please answer all questions.");
+                    return;
+                }
+
+                answers[question.id] = Number(selected.value);
+            }
+
+            try {
+                const result = await request("/api/quiz/submit", {
+                    method: "POST",
+                    body: JSON.stringify({ email: currentUser, answers })
+                });
+
+                $("quizArea").innerHTML = "";
+
+                const card = document.createElement("div");
+                card.className = "card";
+
+                const heading = document.createElement("h2");
+                heading.textContent = "Quiz Completed!";
+
+                const score = document.createElement("h1");
+                score.textContent = result.score + " / " + result.total;
+
+                const percentage = document.createElement("p");
+                percentage.textContent = "Your score: " + result.percentage + "%";
+
+                const retry = document.createElement("button");
+                retry.textContent = "Try Again";
+                retry.addEventListener("click", startQuiz);
+
+                card.append(heading, score, percentage, retry);
+                $("quizArea").appendChild(card);
+                loadDashboard();
+
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        // PYTHON INTERVIEW QUESTION DATA
+        // Format: [level, question, answer, explanation]
+
+        const interviewQuestions = [
+            ["Beginner", "What is Python?", "Python is a high-level, interpreted programming language.", "Its syntax is readable and beginner-friendly."],
+            ["Beginner", "What is a variable?", "A variable is a name used to store a value.", "Example: age = 21."],
+            ["Beginner", "What are data types?", "Data types describe the kind of value stored in a variable.", "Examples include int, float, str, bool, list and dict."],
+            ["Beginner", "What is an integer?", "An integer is a whole number without a decimal point.", "Examples: 5, 10 and -3."],
+            ["Beginner", "What is a float?", "A float is a number that can contain a decimal point.", "Example: price = 10.5."],
+            ["Beginner", "What is a string?", "A string is a sequence of characters.", "Strings use single or double quotes."],
+            ["Beginner", "What is a Boolean?", "A Boolean has True or False values.", "It is commonly used in conditions."],
+            ["Beginner", "What is a list?", "A list is an ordered and mutable collection.", "Example: numbers = [1,2,3]."],
+            ["Beginner", "What is a tuple?", "A tuple is an ordered and immutable collection.", "Its elements cannot normally be changed."],
+            ["Beginner", "What is a dictionary?", "A dictionary stores data as key-value pairs.", "Example: {'name':'Sam'}."],
+            ["Beginner", "What is a set?", "A set is a collection of unique elements.", "Duplicate values are removed."],
+            ["Beginner", "What is a function?", "A function is a reusable block of code.", "It is defined using def."],
+            ["Beginner", "What is a loop?", "A loop repeats a block of code.", "Python provides for and while loops."],
+            ["Beginner", "What is a for loop?", "A for loop iterates over items in an iterable.", "It is useful for lists and strings."],
+            ["Beginner", "What is a while loop?", "A while loop repeats while its condition is True.", "The condition should eventually become False when intended."],
+            ["Beginner", "What is an if statement?", "An if statement executes code when a condition is True.", "It makes decisions in a program."],
+            ["Beginner", "What is elif?", "elif means else if and checks another condition.", "It runs when earlier conditions are False."],
+            ["Beginner", "What is else?", "else runs when preceding conditions are False.", "It provides an alternative code block."],
+            ["Beginner", "What is indentation?", "Indentation means spaces at the beginning of a line.", "Python uses it to define code blocks."],
+            ["Beginner", "What is a comment?", "A comment is text Python does not execute as code.", "A single-line comment begins with #."],
+            ["Beginner", "What is print()?", "print() displays information on the screen.", "Example: print('Hello')."],
+            ["Beginner", "What is input()?", "input() receives information entered by a user.", "It returns the entered value as a string."],
+            ["Beginner", "What is type casting?", "Type casting converts a value from one data type to another.", "Example: int('10')."],
+            ["Beginner", "What is len()?", "len() returns the number of items in an object.", "It works with strings and collections."],
+            ["Beginner", "What is append()?", "append() adds one item to the end of a list.", "Example: numbers.append(4)."],
+            ["Beginner", "What is extend()?", "extend() adds items from an iterable to a list.", "It adds the iterable's elements individually."],
+            ["Beginner", "What is pop()?", "pop() removes and returns an item from a list.", "Without an index, it removes the last item."],
+            ["Beginner", "What is remove()?", "remove() deletes the first matching value from a list.", "It removes by value, not index."],
+            ["Beginner", "What is indexing?", "Indexing accesses an element using its position.", "Python sequence indexing starts at zero."],
+            ["Beginner", "What is negative indexing?", "Negative indexing accesses elements from the end.", "Index -1 means the last element."],
+            ["Beginner", "What is slicing?", "Slicing extracts a portion of a sequence.", "Example: text[0:3]."],
+            ["Beginner", "What is break?", "break immediately exits the nearest loop.", "The loop stops when break is reached."],
+            ["Beginner", "What is continue?", "continue skips the current loop iteration's remaining code.", "The loop moves to its next iteration."],
+            ["Beginner", "What is pass?", "pass is a statement that performs no operation.", "It is useful as a placeholder."],
+            ["Beginner", "What is the difference between = and ==?", "= assigns a value, while == compares two values.", "Example: x = 5 assigns; x == 5 checks equality."],
+
+            ["Intermediate", "What is a lambda function?", "A lambda is a small anonymous function created with lambda.", "Example: square = lambda x: x*x."],
+            ["Intermediate", "What is list comprehension?", "List comprehension is a concise way to create a list.", "Example: [x*x for x in range(5)]."],
+            ["Intermediate", "What is a module?", "A module is a Python file containing reusable code.", "It can be imported into another file."],
+            ["Intermediate", "What is a package?", "A package organizes related Python modules.", "It helps structure larger applications."],
+            ["Intermediate", "What does import do?", "import makes definitions from another module available.", "Example: import math."],
+            ["Intermediate", "What is exception handling?", "Exception handling manages runtime errors using try and except.", "It allows a program to respond to errors."],
+            ["Intermediate", "What is finally?", "finally runs whether an exception happens or not.", "It is often used for cleanup."],
+            ["Intermediate", "What is raise?", "raise manually triggers an exception.", "It can indicate invalid input."],
+            ["Intermediate", "What is a class?", "A class is a blueprint for creating objects.", "It groups data and methods."],
+            ["Intermediate", "What is an object?", "An object is an instance of a class.", "It has attributes and methods."],
+            ["Intermediate", "What is inheritance?", "Inheritance allows a class to reuse features from another class.", "It helps reduce repeated code."],
+            ["Intermediate", "What is polymorphism?", "Polymorphism allows a common interface to have different implementations.", "Different objects can respond to the same method call."],
+            ["Intermediate", "What is encapsulation?", "Encapsulation groups data and methods inside a class.", "It helps organize access to data."],
+            ["Intermediate", "What is abstraction?", "Abstraction exposes essential features while hiding implementation details.", "It helps manage complexity."],
+            ["Intermediate", "What is a constructor?", "A constructor is used to initialize an object.", "Python commonly uses __init__()."],
+            ["Intermediate", "What is self?", "self refers to the current instance of a class.", "It accesses instance attributes and methods."],
+            ["Intermediate", "What is __init__()?", "__init__() initializes an object's attributes.", "It runs during object initialization."],
+            ["Intermediate", "Difference between list and tuple?", "A list is mutable, while a tuple is immutable.", "Lists use square brackets; tuples commonly use parentheses."],
+            ["Intermediate", "Difference between sort() and sorted()?", "sort() changes a list in place; sorted() returns a new sorted list.", "sorted() works with many iterable objects."],
+            ["Intermediate", "Difference between append() and extend()?", "append() adds one item; extend() adds items from an iterable.", "Both modify the original list."],
+            ["Intermediate", "What are *args?", "*args collects extra positional arguments into a tuple.", "It allows flexible positional arguments."],
+            ["Intermediate", "What are **kwargs?", "**kwargs collects extra keyword arguments into a dictionary.", "It allows flexible named arguments."],
+            ["Intermediate", "What is a global variable?", "A global variable is defined outside a function.", "It can be accessed from different parts of its module."],
+            ["Intermediate", "What is a local variable?", "A local variable is defined inside a function.", "It is normally available only inside that function."],
+            ["Intermediate", "What is recursion?", "Recursion occurs when a function calls itself.", "A base case stops recursive calls."],
+            ["Intermediate", "What is a generator?", "A generator produces values one at a time.", "Generator functions commonly use yield."],
+            ["Intermediate", "What is yield?", "yield produces a value and pauses generator execution.", "The generator can resume later."],
+            ["Intermediate", "What is an iterator?", "An iterator produces values one at a time.", "It supports the next() operation."],
+            ["Intermediate", "What is an iterable?", "An iterable is an object that can provide an iterator.", "Lists, tuples and strings are examples."],
+            ["Intermediate", "What is a decorator?", "A decorator extends or changes a function's behavior.", "Decorators commonly use @ syntax."],
+            ["Intermediate", "What is file handling?", "File handling means reading from or writing to files.", "Python provides open()."],
+            ["Intermediate", "Why use with when opening a file?", "with manages the file resource and closes it automatically.", "It helps avoid leaving files open."],
+            ["Intermediate", "Difference between read() and readline()?", "read() reads file content; readline() reads one line.", "Both are file-reading methods."],
+            ["Intermediate", "What is a virtual environment?", "A virtual environment isolates dependencies for a project.", "Different projects can use different package versions."],
+            ["Intermediate", "What is pip?", "pip is Python's package installer.", "It installs and manages Python packages."],
+
+            ["Advanced", "What is the GIL?", "The Global Interpreter Lock is a mechanism in standard CPython that coordinates access to Python objects.", "It matters when considering threaded CPU-bound work."],
+            ["Advanced", "What is multithreading?", "Multithreading runs multiple threads within one process.", "It is often useful for tasks waiting for input or output."],
+            ["Advanced", "What is multiprocessing?", "Multiprocessing uses multiple processes to perform work.", "It can use multiple CPU cores."],
+            ["Advanced", "What is asynchronous programming?", "Asynchronous programming lets tasks make progress while other operations wait.", "Python supports it using async and await."],
+            ["Advanced", "What does async do?", "async defines a coroutine function.", "Calling it creates a coroutine that can be awaited."],
+            ["Advanced", "What does await do?", "await pauses a coroutine until an awaitable operation completes.", "It is used inside async functions."],
+            ["Advanced", "What is a context manager?", "A context manager manages setup and cleanup around a code block.", "It is commonly used with with."],
+            ["Advanced", "What are __enter__() and __exit__()?", "They implement a context manager.", "They define what happens when entering and leaving a with block."],
+            ["Advanced", "What is monkey patching?", "Monkey patching changes or replaces attributes at runtime.", "It should be used carefully."],
+            ["Advanced", "What is duck typing?", "Duck typing focuses on an object's supported behavior rather than its exact class.", "An object can be used if it supports required operations."],
+            ["Advanced", "What is MRO?", "Method Resolution Order defines the order Python searches for methods in inheritance.", "It can be inspected using ClassName.mro()."],
+            ["Advanced", "What is multiple inheritance?", "A class inherits from more than one parent class.", "Python uses MRO for method lookup."],
+            ["Advanced", "What is a metaclass?", "A metaclass defines how classes are created.", "The default metaclass is type."],
+            ["Advanced", "What is the property decorator?", "@property lets a method be accessed like an attribute.", "It can control how an attribute is retrieved."],
+            ["Advanced", "What is a static method?", "A static method receives no automatic self or cls argument.", "It is declared using @staticmethod."],
+            ["Advanced", "What is a class method?", "A class method receives the class as its first argument.", "It is declared using @classmethod."],
+            ["Advanced", "What is a shallow copy?", "A shallow copy creates a new outer object but shares references to nested objects.", "Changes to shared nested objects can appear in both copies."],
+            ["Advanced", "What is a deep copy?", "A deep copy recursively copies nested objects.", "The copy module provides deepcopy()."],
+            ["Advanced", "What is garbage collection?", "Garbage collection helps reclaim memory used by objects no longer needed.", "CPython uses reference counting and a cyclic garbage collector."],
+            ["Advanced", "What is a memory leak?", "A memory leak occurs when memory remains occupied unnecessarily.", "Unneeded references can prevent objects from being released."],
+            ["Advanced", "What is a closure?", "A closure is a function that remembers values from its enclosing scope.", "It can use those values after the outer function returns."],
+            ["Advanced", "What is a namespace?", "A namespace maps names to objects.", "Modules, classes and functions have namespaces."],
+            ["Advanced", "What is LEGB?", "LEGB stands for Local, Enclosing, Global and Built-in.", "It describes Python's usual name lookup order."],
+            ["Advanced", "What is PEP 8?", "PEP 8 is the Python style guide.", "It recommends readable and consistent formatting."],
+            ["Advanced", "What is unit testing?", "Unit testing checks small individual parts of a program.", "It helps detect errors in specific components."],
+            ["Advanced", "What is pytest?", "pytest is a Python testing framework.", "It supports test functions, fixtures and reporting."],
+            ["Advanced", "What is a REST API?", "A REST API lets applications communicate through HTTP resources and methods.", "FastAPI can be used to build APIs."],
+            ["Advanced", "What is JSON?", "JSON is a lightweight data-interchange format.", "Python provides the json module."],
+            ["Advanced", "What is serialization?", "Serialization converts data into a format that can be stored or transferred.", "JSON encoding is one common example."],
+            ["Advanced", "How can Python code be optimized?", "Profile the program, choose suitable data structures and remove unnecessary work.", "Measure performance before and after changes."]
+        ];
+
+        // INTERVIEW PRACTICE
+        let completedInterview = new Set();
+
+        try {
+            const saved = JSON.parse(
+                localStorage.getItem("speakmate_completed_interview") || "[]"
+            );
+            completedInterview = new Set(saved);
+        } catch (error) {
+            completedInterview = new Set();
+        }
+
+        function saveInterviewProgress() {
+            localStorage.setItem(
+                "speakmate_completed_interview",
+                JSON.stringify([...completedInterview])
+            );
+        }
+
+        function updateInterviewProgress() {
+            const total = interviewQuestions.length;
+            const completed = completedInterview.size;
+
+            $("completedCount").textContent =
+                "Completed: " + completed + " / " + total;
+
+            $("interviewProgress").style.width =
+                (total ? completed / total * 100 : 0) + "%";
+        }
+
+        function filterInterview() {
+            const level = $("interviewLevel").value;
+            const search = $("interviewSearch").value.toLowerCase().trim();
+
+            filteredInterview = interviewQuestions.filter(item => {
+                const levelMatch = level === "All" || item[0] === level;
+                const searchMatch =
+                    item[1].toLowerCase().includes(search) ||
+                    item[2].toLowerCase().includes(search) ||
+                    item[3].toLowerCase().includes(search);
+
+                return levelMatch && searchMatch;
+            });
+
+            interviewIndex = 0;
+            showInterview();
+        }
+
+        function showInterview() {
+            const questionBox = $("interviewQuestion");
+            const answerBox = $("interviewAnswer");
+
+            questionBox.innerHTML = "";
+            answerBox.innerHTML = "";
+            answerBox.classList.add("hidden");
+
+            if (!filteredInterview.length) {
+                questionBox.textContent = "No matching questions found.";
+                $("interviewCount").textContent = "0 questions found";
+                $("prevInterview").disabled = true;
+                $("nextInterview").disabled = true;
+                $("showAnswer").disabled = true;
+                $("markCompleted").disabled = true;
+                updateInterviewProgress();
+                return;
+            }
+
+            const item = filteredInterview[interviewIndex];
+            const completed = completedInterview.has(item[1]);
+
+            const heading = document.createElement("h2");
+            heading.textContent =
+                "Question " + (interviewIndex + 1) +
+                " of " + filteredInterview.length;
+
+            const level = document.createElement("p");
+            level.className = "level";
+            level.textContent = "Level: " + item[0];
+
+            const question = document.createElement("p");
+            question.textContent = item[1];
+
+            const status = document.createElement("p");
+            status.className = "muted";
+            status.textContent = completed ? "Completed ✓" : "Not completed yet";
+
+            questionBox.append(heading, level, question, status);
+
+            $("interviewCount").textContent =
+                filteredInterview.length + " matching questions";
+
+            $("markCompleted").textContent =
+                completed ? "Completed ✓" : "Mark Completed";
+
+            $("prevInterview").disabled = interviewIndex === 0;
+            $("nextInterview").disabled = false;
+            $("showAnswer").disabled = false;
+            $("markCompleted").disabled = false;
+
+            $("nextInterview").textContent =
+                interviewIndex === filteredInterview.length - 1
+                    ? "Restart"
+                    : "Next Question";
+
+            updateInterviewProgress();
+        }
+
+        $("interviewLevel").addEventListener("change", filterInterview);
+        $("interviewSearch").addEventListener("input", filterInterview);
+
+        $("showAnswer").addEventListener("click", () => {
+            const item = filteredInterview[interviewIndex];
+            if (!item) return;
+
+            const answerBox = $("interviewAnswer");
+            answerBox.innerHTML = "";
+
+            const answerTitle = document.createElement("h3");
+            answerTitle.textContent = "Sample Answer";
+
+            const answer = document.createElement("p");
+            answer.textContent = item[2];
+
+            const explanationTitle = document.createElement("h3");
+            explanationTitle.textContent = "Explanation";
+
+            const explanation = document.createElement("p");
+            explanation.textContent = item[3];
+
+            answerBox.append(
+                answerTitle, answer, explanationTitle, explanation
+            );
+
+            answerBox.classList.remove("hidden");
+            speak(item[2]);
+        });
+
+        $("markCompleted").addEventListener("click", () => {
+            const item = filteredInterview[interviewIndex];
+            if (!item) return;
+
+            completedInterview.add(item[1]);
+            saveInterviewProgress();
+            showInterview();
+        });
+
+        $("nextInterview").addEventListener("click", () => {
+            if (!filteredInterview.length) return;
+
+            interviewIndex =
+                interviewIndex >= filteredInterview.length - 1
+                    ? 0
+                    : interviewIndex + 1;
+
+            showInterview();
+        });
+
+        $("prevInterview").addEventListener("click", () => {
+            if (interviewIndex > 0) {
+                interviewIndex--;
+                showInterview();
+            }
+        });
+
+        // VOICE TEST
+        $("testVoice").addEventListener("click", () => {
+            if (!("speechSynthesis" in window)) {
+                $("voiceStatus").textContent =
+                    "Speech is not supported in this browser.";
+                return;
+            }
+
+            voiceEnabled = true;
+            $("voiceToggle").textContent = "Voice: ON";
+            $("voiceStatus").textContent =
+                "Voice test started. Check device volume.";
+
+            speak("Hello! Welcome to SpeakMate. Let's improve your English together.");
+        });
+
+        // START APPLICATION
+        filteredInterview = [...interviewQuestions];
+        showInterview();
+
+        if (currentUser) {
+            enterApp();
+        }
+    </script>
+</body>
+
+</html>
